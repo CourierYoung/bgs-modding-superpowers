@@ -19,8 +19,16 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// .opencode/plugins/<file>.js lives two dirs below the plugin root
-const PLUGIN_ROOT = path.resolve(__dirname, '..', '..');
+// .opencode/plugins/<file>.js lives two dirs below the plugin root.
+// Allow BGS_PLUGIN_ROOT env var to override the path resolution, so the same
+// file works when the materialized plugin tree is installed in a non-default
+// location (e.g. a global ZCode plugin workspace, a symlinked checkout, or a
+// forked repo at a custom path). Resolution order:
+//   1. BGS_PLUGIN_ROOT env var (absolute path to plugins/bgs-modding-superpowers/)
+//   2. Default: two parents up from this file
+const PLUGIN_ROOT = process.env.BGS_PLUGIN_ROOT
+  ? path.resolve(process.env.BGS_PLUGIN_ROOT)
+  : path.resolve(__dirname, '..', '..');
 
 const SKILLS_DIR = path.join(PLUGIN_ROOT, 'skills');
 const XEDIT_MCP_ENTRY = path.join(PLUGIN_ROOT, 'tools', 'xedit-mcp', 'dist', 'index.js');
